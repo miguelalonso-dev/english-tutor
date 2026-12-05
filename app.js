@@ -7,6 +7,27 @@ const btnEnviar = document.getElementById('btn-enviar');
 // 2. Aquí guardamos toda la conversación
 let historial = [];
 
+// Al abrir la app, recuperamos la conversación guardada (si la hay)
+try {
+  historial = JSON.parse(localStorage.getItem('historial')) || [];
+} catch {
+  historial = [];
+}
+
+// Guarda la conversación en la memoria del navegador
+function guardar() {
+  try {
+    localStorage.setItem('historial', JSON.stringify(historial));
+  } catch {
+    // si no se puede guardar, no pasa nada: la app sigue funcionando
+  }
+}
+
+// Volvemos a pintar los mensajes guardados en pantalla
+for (const m of historial) {
+  pintarMensaje(m.content, m.role === 'user' ? 'alumno' : 'profe');
+}
+
 // 3. Divide el texto en trozos: lo que va entre {llaves} es inglés
 //    "Di {Hello} así" → [ "Di ", "Hello" (inglés), " así" ]
 function trocear(texto) {
@@ -88,6 +109,7 @@ formulario.addEventListener('submit', async (e) => {
     escribir(pensando, datos.respuesta);   // lo muestra con el inglés resaltado
     hablar(datos.respuesta);               // ¡y lo dice en voz alta!
     historial.push({ role: 'assistant', content: datos.respuesta });
+    guardar();
   } catch (error) {
     pensando.textContent = '⚠️ Error: ' + error.message;
     historial.pop();
