@@ -175,3 +175,8 @@ if (!Reconocimiento) {
     }
   });
 }
+
+// 9. Registramos el service worker para poder instalar la app en el móvil
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
