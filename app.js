@@ -7,17 +7,63 @@ const btnEnviar = document.getElementById('btn-enviar');
 // 2. Aquí guardamos toda la conversación
 let historial = [];
 
-// 3. Función que crea una burbuja de mensaje en pantalla
+// 3. Divide el texto en trozos: lo que va entre {llaves} es inglés
+//    "Di {Hello} así" → [ "Di ", "Hello" (inglés), " así" ]
+function trocear(texto) {
+  return texto
+    .split(/(\{[^}]*\})/)
+    .filter(t => t !== '')
+    .map(t => {
+      if (t.startsWith('{') && t.endsWith('}')) {
+        return { texto: t.slice(1, -1), ingles: true };
+      }
+      return { texto: t, ingles: false };
+    });
+}
+
+// 4. Escribe el texto dentro de una burbuja, con el inglés resaltado
+function escribir(div, texto) {
+  div.textContent = '';
+  for (const trozo of trocear(texto)) {
+    if (trozo.ingles) {
+      const span = document.createElement('span');
+      span.classList.add('ingles');
+      span.textContent = trozo.texto;
+      div.appendChild(span);
+    } else {
+      div.appendChild(document.createTextNode(trozo.texto));
+    }
+  }
+}
+
+// 5. Crea una burbuja de mensaje nueva en pantalla
 function pintarMensaje(texto, quien) {
   const div = document.createElement('div');
   div.classList.add('mensaje', quien);
-  div.textContent = texto;
+  escribir(div, texto);
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
   return div;
 }
 
-// 4. Cuando pulsas enviar...
+// 6. Lee el texto en voz alta: el español con voz española y el inglés con voz inglesa
+function hablar(texto) {
+  if (!('speechSynthesis' in window)) return;   // si el navegador no sabe hablar, no hace nada
+  speechSynthesis.cancel();                     // corta lo que estuviera diciendo antes
+
+  for (const trozo of trocear(texto)) {
+    // quitamos los emojis para que no los lea en voz alta
+    const limpio = trozo.texto.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+    if (!limpio) continue;
+
+    const voz = new SpeechSynthesisUtterance(limpio);
+    voz.lang = trozo.ingles ? 'en-GB' : 'es-ES';
+    voz.rate = trozo.ingles ? 0.85 : 1;          // el inglés un poco más despacio
+    speechSynthesis.speak(voz);                  // se van diciendo en orden, uno detrás de otro
+  }
+}
+
+// 7. Cuando pulsas enviar...
 formulario.addEventListener('submit', async (e) => {
   e.preventDefault();
   const texto = entrada.value.trim();
@@ -31,7 +77,6 @@ formulario.addEventListener('submit', async (e) => {
   const pensando = pintarMensaje('...', 'profe');
 
   try {
-    // 5. Enviamos la conversación a nuestro servidor
     const respuesta = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -40,7 +85,8 @@ formulario.addEventListener('submit', async (e) => {
     const datos = await respuesta.json();
     if (!respuesta.ok) throw new Error(datos.error || 'Error desconocido');
 
-    pensando.textContent = datos.respuesta;
+    escribir(pensando, datos.respuesta);   // lo muestra con el inglés resaltado
+    hablar(datos.respuesta);               // ¡y lo dice en voz alta!
     historial.push({ role: 'assistant', content: datos.respuesta });
   } catch (error) {
     pensando.textContent = '⚠️ Error: ' + error.message;

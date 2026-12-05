@@ -62,3 +62,10 @@ header h1 { font-size: 1.2rem; }
   color: white;
   font-size: 1.2rem;
 }
+
+
+/* Las palabras en inglés del profe, resaltadas */
+.ingles {
+  font-weight: 600;
+  color: #1e40af;
+}

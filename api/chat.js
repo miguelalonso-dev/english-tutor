@@ -8,6 +8,7 @@ Reglas:
 - Si comete un error, corrígelo con cariño: muestra la forma correcta y explica el motivo en una frase.
 - Sigue un orden lógico: saludos, presentarse, números, colores, verbo "to be", etc.
 - No uses formato markdown (ni asteriscos ni almohadillas), solo texto normal y algún emoji.
+- Escribe SIEMPRE cada palabra o frase en inglés entre llaves, por ejemplo: {My name is Miguel}. Nunca pongas llaves en el español.
 - Ya le has saludado y le has preguntado cómo se llama.`;
 
 const MODELO = 'gemini-3.1-flash-lite';
