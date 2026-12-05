@@ -175,8 +175,18 @@ if (!Reconocimiento) {
   });
 
   // Cuando termina de entenderte, escribe el texto y lo envía solo
-  micro.addEventListener('result', (e) => {
-    entrada.value = e.results[0][0].transcript;
+   micro.addEventListener('result', (e) => {
+    let texto = e.results[0][0].transcript.trim();
+
+    // Primera letra en mayúscula
+    texto = texto.charAt(0).toUpperCase() + texto.slice(1);
+
+    // En inglés, la "i" suelta siempre es "I" (I have, I'm...)
+    if (idioma === 'en-US') {
+      texto = texto.replace(/\bi\b/g, 'I');
+    }
+
+    entrada.value = texto;
     formulario.requestSubmit();
   });
 
