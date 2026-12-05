@@ -84,6 +84,16 @@ function hablar(texto) {
   }
 }
 
+// 6b. Pide la contraseña la primera vez y la recuerda
+function obtenerClave() {
+  let clave = localStorage.getItem('clave');
+  if (!clave) {
+    clave = prompt('🔒 Escribe la contraseña de la app:');
+    if (clave) localStorage.setItem('clave', clave);
+  }
+  return clave || '';
+}
+
 // 7. Cuando pulsas enviar...
 formulario.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -100,10 +110,11 @@ formulario.addEventListener('submit', async (e) => {
   try {
     const respuesta = await fetch('/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-clave': obtenerClave() },
       body: JSON.stringify({ mensajes: historial })
     });
     const datos = await respuesta.json();
+    if (respuesta.status === 401) localStorage.removeItem('clave');
     if (!respuesta.ok) throw new Error(datos.error || 'Error desconocido');
 
     escribir(pensando, datos.respuesta);   // lo muestra con el inglés resaltado

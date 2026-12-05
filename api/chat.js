@@ -18,6 +18,11 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método no permitido' });
   }
+    // Comprobamos la contraseña que nos manda la app
+  const claveCorrecta = process.env.APP_PASSWORD;
+  if (!claveCorrecta || req.headers['x-clave'] !== claveCorrecta) {
+    return res.status(401).json({ error: 'Contraseña incorrecta' });
+  }
 
   const { mensajes } = req.body || {};
   if (!Array.isArray(mensajes) || mensajes.length === 0) {
