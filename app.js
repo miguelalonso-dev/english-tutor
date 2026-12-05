@@ -185,6 +185,20 @@ if (!Reconocimiento) {
     if (idioma === 'en-US') {
       texto = texto.replace(/\bi\b/g, 'I');
     }
+    
+    // Si empieza por una palabra de pregunta, añadimos los signos ¿?
+    const palabrasPregunta = idioma === 'en-US'
+      ? ['what', 'where', 'when', 'who', 'why', 'how', 'which', 'do', 'does', 'did',
+         'is', 'are', 'am', 'was', 'were', 'can', 'could', 'would', 'will', 'should', 'have', 'has']
+      : ['qué', 'dónde', 'cuándo', 'quién', 'por qué', 'cómo', 'cuál', 'cuánto', 'cuánta',
+         'cuántos', 'cuántas', 'puedes', 'podrías', 'me puedes', 'sabes'];
+
+    const enMinusculas = texto.toLowerCase();
+    const esPregunta = palabrasPregunta.some(p => enMinusculas.startsWith(p + ' '));
+
+    if (esPregunta && !/[?.!]$/.test(texto)) {
+      texto = idioma === 'en-US' ? texto + '?' : '¿' + texto + '?';
+    }
 
     entrada.value = texto;
     formulario.requestSubmit();
