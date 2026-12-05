@@ -96,3 +96,60 @@ formulario.addEventListener('submit', async (e) => {
   btnEnviar.disabled = false;
   entrada.focus();
 });
+
+// 8. MICRÓFONO: convierte tu voz en texto
+const btnMicro = document.getElementById('btn-micro');
+const btnIdioma = document.getElementById('btn-idioma');
+
+// Chrome y Safari lo llaman distinto, así que probamos los dos nombres
+const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// Botón EN/ES: cambia el idioma en el que vas a hablar
+let idioma = 'en-US';
+btnIdioma.addEventListener('click', () => {
+  idioma = idioma === 'en-US' ? 'es-ES' : 'en-US';
+  btnIdioma.textContent = idioma === 'en-US' ? 'EN' : 'ES';
+});
+
+if (!Reconocimiento) {
+  // Si el navegador no tiene reconocimiento de voz, avisamos
+  btnMicro.addEventListener('click', () => {
+    alert('Tu navegador no permite hablar por micrófono. Prueba con Google Chrome.');
+  });
+} else {
+  const micro = new Reconocimiento();
+  micro.interimResults = false;   // solo queremos el resultado final
+  let escuchando = false;
+
+  btnMicro.addEventListener('click', () => {
+    if (escuchando) {             // si ya escucha, al pulsar otra vez para
+      micro.stop();
+      return;
+    }
+    speechSynthesis.cancel();     // el profe se calla para no escucharse a sí mismo
+    micro.lang = idioma;
+    micro.start();
+  });
+
+  micro.addEventListener('start', () => {
+    escuchando = true;
+    btnMicro.classList.add('grabando');
+  });
+
+  micro.addEventListener('end', () => {
+    escuchando = false;
+    btnMicro.classList.remove('grabando');
+  });
+
+  // Cuando termina de entenderte, escribe el texto y lo envía solo
+  micro.addEventListener('result', (e) => {
+    entrada.value = e.results[0][0].transcript;
+    formulario.requestSubmit();
+  });
+
+  micro.addEventListener('error', (e) => {
+    if (e.error === 'not-allowed') {
+      alert('Tienes que dar permiso para usar el micrófono.');
+    }
+  });
+}

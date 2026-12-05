@@ -69,3 +69,18 @@ header h1 { font-size: 1.2rem; }
   font-weight: 600;
   color: #1e40af;
 }
+
+/* Botón de idioma: letras más pequeñas */
+#btn-idioma {
+  font-size: 0.8rem !important;
+  font-weight: 700;
+}
+
+/* El micro se pone rojo y parpadea mientras te escucha */
+#btn-micro.grabando {
+  background: #dc2626;
+  animation: parpadeo 1s infinite;
+}
+@keyframes parpadeo {
+  50% { opacity: 0.5; }
+}
